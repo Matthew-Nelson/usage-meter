@@ -1,8 +1,10 @@
-const { app, BrowserWindow, ipcMain, Menu, screen, Tray } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray } = require('electron');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { readCodex } = require('./codex');
+const { iconBitmap } = require('./icon');
+const { currentPercent } = require('./mood.mjs');
 
 const CLAUDE_FILE = path.join(os.homedir(), '.claude', 'usage-meter.json');
 const REFRESH_MS = 5 * 60 * 1000;
@@ -13,6 +15,15 @@ let panel;
 let hiddenAt = 0;
 let refreshing = false;
 const usage = { claude: { windows: null, error: null }, codex: { windows: null, error: null } };
+
+function drawIcon() {
+  const now = Date.now() / 1000;
+  const { pixels, options } = iconBitmap(
+    [usage.claude, usage.codex].map(({ windows }) => currentPercent(windows?.five_hour, now)));
+  const image = nativeImage.createFromBitmap(pixels, options);
+  image.setTemplateImage(true);
+  return image;
+}
 
 async function readClaude() {
   try {
@@ -31,6 +42,7 @@ async function update(name, read) {
     usage[name] = { windows: usage[name].windows, error: err.message };
   }
   panel.webContents.send('usage', usage);
+  tray.setImage(drawIcon());
 }
 
 async function refresh() {
@@ -76,11 +88,14 @@ app.whenReady().then(() => {
     hiddenAt = Date.now();
     panel.hide();
   });
+  // Page visibility is wrong for a window created hidden, so tell the page directly.
+  panel.on('show', () => panel.webContents.send('open', true));
+  panel.on('hide', () => panel.webContents.send('open', false));
   ipcMain.on('height', (_event, height) => panel.setContentSize(WIDTH, height));
   panel.webContents.on('did-finish-load', refresh);
   panel.loadFile('index.html');
 
-  tray = new Tray(path.join(__dirname, 'iconTemplate.png'));
+  tray = new Tray(drawIcon());
   tray.setToolTip('Claude and Codex usage');
   tray.on('click', togglePanel);
   tray.on('right-click', () =>

@@ -9,5 +9,8 @@
   },
   "devDependencies": {
     "electron": "45.8.2"
+  },
+  "dependencies": {
+    "three": "0.188.0"
   }
 }
