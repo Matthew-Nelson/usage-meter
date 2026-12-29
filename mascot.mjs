@@ -9,7 +9,8 @@ const MOODS = {
   unknown: { spin: 0, wobble: 0, eyes: 1, gray: 0.75 },
 };
 
-function starburst() {
+// Each builder returns the body, plus the part of it that spins.
+function star(material) {
   const points = 9;
   const shape = new THREE.Shape();
   for (let i = 0; i < points * 2; i++) {
@@ -17,17 +18,40 @@ function starburst() {
     const radius = i % 2 ? 0.68 : 1.12;
     shape[i ? 'lineTo' : 'moveTo'](Math.cos(angle) * radius, Math.sin(angle) * radius);
   }
-  return new THREE.ExtrudeGeometry(shape, {
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {
     depth: 0.3, bevelThickness: 0.16, bevelSize: 0.1, bevelSegments: 5,
-  }).center();
+  }).center(), material);
+  return { body, spinner: body };
+}
+
+function gem(material) {
+  material.flatShading = true;
+  const body = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15), material);
+  return { body, spinner: body };
+}
+
+function planet(material) {
+  const spinner = new THREE.Group();
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 16), material);
+  moon.position.x = 1.18;
+  spinner.add(new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.05, 12, 64), material), moon);
+  // Tipped so the near side of the ring passes below the eyes.
+  const orbit = new THREE.Group();
+  orbit.rotation.x = -1.2;
+  orbit.add(spinner);
+  const body = new THREE.Group();
+  body.rotation.z = 0.25;
+  body.add(new THREE.Mesh(new THREE.SphereGeometry(0.85, 40, 32), material), orbit);
+  return { body, spinner };
 }
 
 // The body spins behind a face that keeps looking at you, so each kind needs the
 // axis it spins on, how far forward its eyes sit to clear the body, and how far it
 // can turn before eyes that far forward slide off the edge.
 const KINDS = {
-  star: { geometry: starburst, axis: 'z', eyeDepth: 0.36, maxTurn: 0.5, flatShading: false },
-  gem: { geometry: () => new THREE.IcosahedronGeometry(1.15), axis: 'y', eyeDepth: 1.12, maxTurn: 0.25, flatShading: true },
+  star: { build: star, axis: 'z', eyeDepth: 0.36, maxTurn: 0.5 },
+  gem: { build: gem, axis: 'y', eyeDepth: 1.12, maxTurn: 0.25 },
+  planet: { build: planet, axis: 'z', eyeDepth: 0.84, maxTurn: 0.4 },
 };
 
 export function createMascot(canvas, kindName, hex) {
@@ -45,9 +69,9 @@ export function createMascot(canvas, kindName, hex) {
   scene.add(key, new THREE.HemisphereLight('#ffffff', '#8a7f99', 1.8));
 
   const material = new THREE.MeshPhysicalMaterial({
-    color, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.2, flatShading: kind.flatShading,
+    color, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.2,
   });
-  const body = new THREE.Mesh(kind.geometry(), material);
+  const { body, spinner } = kind.build(material);
 
   const eyeMaterial = new THREE.MeshBasicMaterial({ color: '#241a1f' });
   const eyes = [-0.24, 0.24].map((x) => {
@@ -71,7 +95,7 @@ export function createMascot(canvas, kindName, hex) {
     frame(t, dt, look) {
       twirl *= Math.exp(-3.5 * dt);
       const ease = 1 - Math.exp(-6 * dt);
-      body.rotation[kind.axis] += mood.spin * dt;
+      spinner.rotation[kind.axis] += mood.spin * dt;
       lookY = THREE.MathUtils.lerp(lookY, look.x * kind.maxTurn, ease);
       whole.rotation.y = lookY + twirl;
       whole.rotation.x = THREE.MathUtils.lerp(whole.rotation.x, look.y * kind.maxTurn, ease);

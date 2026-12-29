@@ -1,7 +1,7 @@
 const SIZE = 16;
 const SCALE = 2;
-const [LEFT, RIGHT, HEIGHT] = [1, 15, 4];
-const TOPS = [3, 9];
+const [LEFT, RIGHT, HEIGHT] = [1, 15, 3];
+const TOPS = [2, 7, 12];
 const [FILLED, TRACK, NO_READING] = [255, 90, 40];
 
 // Black plus alpha, so macOS can tint it as a template image. Null means no reading.

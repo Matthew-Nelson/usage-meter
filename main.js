@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray } = require
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { readAntigravity } = require('./antigravity');
 const { readCodex } = require('./codex');
 const { iconBitmap } = require('./icon');
 const { currentPercent } = require('./mood.mjs');
@@ -14,12 +15,21 @@ let tray;
 let panel;
 let hiddenAt = 0;
 let refreshing = false;
-const usage = { claude: { windows: null, error: null }, codex: { windows: null, error: null } };
+const usage = {
+  claude: { windows: null, error: null },
+  codex: { windows: null, error: null },
+  antigravity: { windows: null, error: null },
+};
 
 function drawIcon() {
   const now = Date.now() / 1000;
-  const { pixels, options } = iconBitmap(
-    [usage.claude, usage.codex].map(({ windows }) => currentPercent(windows?.five_hour, now)));
+  // Antigravity's free plan has only a weekly window.
+  const shown = [
+    usage.claude.windows?.five_hour,
+    usage.codex.windows?.five_hour,
+    usage.antigravity.windows?.seven_day,
+  ];
+  const { pixels, options } = iconBitmap(shown.map((w) => currentPercent(w, now)));
   const image = nativeImage.createFromBitmap(pixels, options);
   image.setTemplateImage(true);
   return image;
@@ -48,7 +58,11 @@ async function update(name, read) {
 async function refresh() {
   if (refreshing) return;
   refreshing = true;
-  await Promise.all([update('claude', readClaude), update('codex', readCodex)]);
+  await Promise.all([
+    update('claude', readClaude),
+    update('codex', readCodex),
+    update('antigravity', readAntigravity),
+  ]);
   refreshing = false;
 }
 
@@ -96,7 +110,7 @@ app.whenReady().then(() => {
   panel.loadFile('index.html');
 
   tray = new Tray(drawIcon());
-  tray.setToolTip('Claude and Codex usage');
+  tray.setToolTip('Claude, Codex and Antigravity usage');
   tray.on('click', togglePanel);
   tray.on('right-click', () =>
     tray.popUpContextMenu(Menu.buildFromTemplate([{ label: 'Quit Usage Meter', role: 'quit' }])));

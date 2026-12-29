@@ -17,8 +17,9 @@ function createCard(id, name, kind, color) {
 const cards = [
   createCard('claude', 'Claude', 'star', '#f0764f'),
   createCard('codex', 'Codex', 'gem', '#22c3ae'),
+  createCard('antigravity', 'Antigravity', 'planet', '#9b7bff'),
 ];
-let latest = { claude: { windows: null, error: null }, codex: { windows: null, error: null } };
+let latest = Object.fromEntries(cards.map(({ id }) => [id, { windows: null, error: null }]));
 
 function el(tag, className, ...children) {
   const node = document.createElement(tag);
@@ -76,9 +77,9 @@ function render() {
     section.classList.toggle('asleep', mood.name === 'asleep');
     section.querySelector('.mood').textContent = moodLabel(mood, now);
     section.querySelector('.updated').textContent = updatedLabel(windows, now);
-    section.querySelector('.windows').replaceChildren(
-      windowRow('5-hour', windows?.five_hour, now),
-      windowRow('Weekly', windows?.seven_day, now));
+    const rows = [windowRow('Weekly', windows?.seven_day, now)];
+    if (!windows || 'five_hour' in windows) rows.unshift(windowRow('5-hour', windows?.five_hour, now));
+    section.querySelector('.windows').replaceChildren(...rows);
     section.querySelector('.error').textContent = error ?? '';
   }
   window.meter.setHeight(Math.ceil(root.getBoundingClientRect().height));

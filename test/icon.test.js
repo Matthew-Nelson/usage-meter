@@ -9,12 +9,13 @@ function row(percents, y) {
 const filled = (alphas) => alphas.filter((a) => a === 255).length;
 
 test('each bar fills in proportion to its own percent', () => {
-  assert.equal(filled(row([50, 100], 8)), 14);
-  assert.equal(filled(row([50, 100], 20)), 28);
-  assert.equal(filled(row([0, 130], 8)), 0);
-  assert.equal(filled(row([0, 130], 20)), 28);
+  assert.equal(filled(row([50, 100, 25], 6)), 14);
+  assert.equal(filled(row([50, 100, 25], 16)), 28);
+  assert.equal(filled(row([50, 100, 25], 26)), 7);
+  assert.equal(filled(row([0, 130, 0], 6)), 0);
+  assert.equal(filled(row([0, 130, 0], 16)), 28);
 });
 
 test('no reading looks different from 0%', () => {
-  assert.notDeepEqual(row([null, 0], 8), row([0, 0], 8));
+  assert.notDeepEqual(row([null, 0, 0], 6), row([0, 0, 0], 6));
 });

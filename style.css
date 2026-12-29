@@ -9,6 +9,7 @@ body { margin: 0; font: 13px/1.35 -apple-system, sans-serif; color: var(--text);
 main { display: grid; gap: 8px; padding: 8px; }
 section { padding: 10px 14px 14px; border-radius: 12px; background: var(--card); }
 .claude { --brand: light-dark(#c8532f, #ff8d6b); --card: light-dark(#fdf1ea, #3a2620); }
+.antigravity { --brand: light-dark(#6d4fd0, #b9a5ff); --card: light-dark(#f1edfd, #292240); }
 .codex { --brand: light-dark(#0c857b, #4fd6c2); --card: light-dark(#e8f7f3, #17322f); }
 
 header { display: flex; align-items: center; gap: 12px; }
