@@ -1,0 +1,22 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1d1d1f, #f5f5f7);
+  --muted: light-dark(#55555a, #b4b4ba);
+  --track: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 16%));
+  --fill: light-dark(#2f6fde, #6ba1ff);
+  --warn: light-dark(#b86a00, #ffb340);
+  --full: light-dark(#c9302c, #ff6b63);
+}
+body { margin: 0; font: 13px/1.35 -apple-system, sans-serif; color: var(--text); cursor: default; user-select: none; }
+main { padding: 14px 16px; }
+section + section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--track); }
+header { display: flex; justify-content: space-between; align-items: baseline; }
+h1 { margin: 0; font-size: 13px; font-weight: 600; }
+.muted { color: var(--muted); font-size: 11px; }
+.window { margin-top: 9px; }
+.row { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.track { height: 6px; margin: 4px 0 3px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.fill { height: 100%; border-radius: 3px; background: var(--fill); }
+.fill.warn { background: var(--warn); }
+.fill.full { background: var(--full); }
+.error { margin: 8px 0 0; color: var(--full); font-size: 11px; }
